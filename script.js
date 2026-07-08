@@ -22,57 +22,21 @@ document.addEventListener('DOMContentLoaded', () => {
   `;
   document.body.appendChild(loadingScreen);
 
-  // Real resource loading with progress tracking
-  const resourcesToLoad = [
-    'https://cdn.tailwindcss.com',
-    'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-    'https://unpkg.com/lenis@1.1.18/dist/lenis.min.js',
-    'https://unpkg.com/lucide@latest'
-  ];
-
-  let loadedCount = 0;
-  const totalResources = resourcesToLoad.length;
-  const fill = document.getElementById('loading-fill');
-
-  function updateProgress() {
-    loadedCount++;
-    const progress = Math.min((loadedCount / totalResources) * 100, 100);
-    if (fill) fill.style.width = progress + '%';
-
-    if (loadedCount >= totalResources) {
+  let loadProgress = 0;
+  const loadingFill = () => {
+    loadProgress += Math.random() * 15;
+    if (loadProgress > 100) loadProgress = 100;
+    const fill = document.getElementById('loading-fill');
+    if (fill) fill.style.width = loadProgress + '%';
+    if (loadProgress < 100) setTimeout(loadingFill, 100 + Math.random() * 200);
+    else {
       setTimeout(() => {
         loadingScreen.classList.add('hidden');
         initApp();
       }, 400);
     }
-  }
-
-  document.querySelectorAll('script[src]').forEach(script => {
-    if (script.src.includes('cdn') || script.src.includes('unpkg')) {
-      script.addEventListener('load', updateProgress);
-      script.addEventListener('error', updateProgress);
-    }
-  });
-
-  setTimeout(() => {
-    if (loadedCount < totalResources) {
-      const interval = setInterval(() => {
-        loadedCount++;
-        const progress = Math.min((loadedCount / totalResources) * 100, 100);
-        if (fill) fill.style.width = progress + '%';
-        if (loadedCount >= totalResources) {
-          clearInterval(interval);
-          setTimeout(() => {
-            loadingScreen.classList.add('hidden');
-            initApp();
-          }, 400);
-        }
-      }, 150);
-    }
-  }, 2000);
+  };
+  loadingFill();
 
   function initApp() {
     // =============================================
@@ -182,6 +146,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initMobileMenu(lenis);
 
     // =============================================
+    // ANCHOR HISTORY FIX (all internal links)
+    // =============================================
+    initAnchorFix(lenis);
+
+    // =============================================
     // LUCIDE ICONS
     // =============================================
     if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -191,15 +160,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // WEBGL GOLDEN MESH
   // =============================================
   function initWebGL() {
-    try {
-      const canvas = document.getElementById('webgl-canvas');
-      if (!canvas || window.matchMedia('(pointer: coarse)').matches) return;
-
-      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (!gl) {
-        console.warn('WebGL not supported, skipping 3D background');
-        return;
-      }
+    const canvas = document.getElementById('webgl-canvas');
+    if (!canvas || window.matchMedia('(pointer: coarse)').matches) return;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -284,9 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
-    } catch (err) {
-      console.warn('WebGL initialization failed:', err.message);
-    }
   }
 
   // =============================================
@@ -455,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function initGSAPAnimations() {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Reveal items on scroll
+    // Reveal items on scroll (GSAP — reveal-item)
     const revealItems = document.querySelectorAll('.reveal-item');
     revealItems.forEach((item, index) => {
       gsap.fromTo(item, 
@@ -475,45 +434,29 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     });
 
-    // Reveal-scale items on scroll (e.g. testimonial cards)
-    const revealScaleItems = document.querySelectorAll('.reveal-scale');
-    revealScaleItems.forEach((item, index) => {
-      gsap.fromTo(item,
-        { opacity: 0, scale: 0.95 },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-          },
-          delay: index % 3 * 0.1
-        }
-      );
-    });
+    // CSS-transition reveal classes (.reveal-scale, .reveal)
+    // بيحتاجوا class "revealed" يتضاف عبر IntersectionObserver
+    const cssRevealEls = document.querySelectorAll('.reveal-scale, .reveal');
+    if (cssRevealEls.length > 0) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            // تأخير بسيط للكاردات المتتالية
+            const siblings = [...entry.target.parentElement.querySelectorAll('.reveal-scale, .reveal')];
+            const idx = siblings.indexOf(entry.target);
+            setTimeout(() => {
+              entry.target.classList.add('revealed');
+            }, idx * 80);
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
 
-    // Generic .reveal items on scroll
-    const revealGenericItems = document.querySelectorAll('.reveal');
-    revealGenericItems.forEach((item, index) => {
-      gsap.fromTo(item,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-          },
-          delay: index % 3 * 0.1
-        }
-      );
-    });
+      cssRevealEls.forEach(el => revealObserver.observe(el));
+    }
 
     // Parallax for decorative elements
     gsap.utils.toArray('.orb-float').forEach(el => {
@@ -632,6 +575,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBar = document.getElementById('scroll-progress');
     const navLinks = document.querySelectorAll('.nav-link');
     const sections = document.querySelectorAll('section[id]');
+
+    if (!navbar) return;
+
+    // منع href="#section" من الإضافة للـ browser history
+    // حتى زر الرجوع ما يتصرف بشكل غير متوقع
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-section');
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl && lenis) {
+          lenis.scrollTo(targetEl, { duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+        }
+      });
+    });
 
     if (!navbar) return;
 
@@ -962,16 +920,16 @@ document.addEventListener('DOMContentLoaded', () => {
       'milan': {
         title: 'نـظـام الـهـويـة والـصـيـاغـة لـعـطـور مـيـلان',
         category: 'الهوية البصرية واللوجو',
-        imageUrl: 'images/milan_brand_3.png',
+        imageUrl: 'images/milan_brand_1.png',
         client: 'شركة ميلان المحدودة', year: '2025',
         description: 'تم تصميم النظام البصري الكامل لزجاجات وتغليف عطور ميلان. لوحة اختبار الخطوط الكلاسيكية ونسب الشعار المحفورة بطلاء الذهب عيار ٢٤ قيراط.',
         philosophy: 'موازنة الفراغات الهندسية حول التميمة الذهبية لتخليد الوجود البصري الفاخر لزجاجة العطر.'
       },
       'milan-digital': {
-        title: 'مـطـبـوعـات ودلائـل الـغـايـلايـن الـمـتـكـامـلـة لـمـيـلانو',
+        title: 'مـطـبـوعـات ودلائـل الـغـايـلايـن الـمـتـكـامـلـة لـمـيـلان',
         category: 'سوشال ميديا',
         imageUrl: 'images/milan_digital_2.png',
-        client: 'شركة ميلانو المحدودة', year: '2025',
+        client: 'شركة ميلان المحدودة', year: '2025',
         description: 'كتاب الهوية البصرية المطبوع ونماذج قوالب التغليف والعلب الخضراء المعتمدة لعطور ميلان.',
         philosophy: 'نغمات من أخضر الغرير العميق وألوان الصحراء الدافئة دليلاً على ترسيخ العلامة التجارية.'
       },
@@ -994,7 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'joud': {
         title: 'الـهـويـة الـتـنـظـيـمـيـة لـشـبـكـة جـالـيـري جـيـود',
         category: 'سوشال ميديا',
-        imageUrl: 'images/joud_social_3.png',
+        imageUrl: 'images/joud_social_1.png',
         client: 'جاليري جيود المعاصر', year: '2025',
         description: 'تنسيق قنوات التواصل الاجتماعي وصنع الدليل الجمالي الاستراتيجي لشبكة انستجرام في جاليري جيود.',
         philosophy: 'المساحات السلبية الإيفوارية لضمان أن القطعة الفنية تبقى البطل المطلق في الإطار.'
@@ -1005,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
         imageUrl: 'images/aurum_2.png',
         client: 'مجموعة فنادق ومنتجعات أوروم العالمية', year: '2025',
         description: 'بناء وتطوير واجهات ونظام الحجز الرقمي للهواتف المحمولة والتابلت بخصوصية جمالية وفلسفة ضيافة فارهة.',
-        philosophy: 'هندسة الواجهة تبث شعور الهدوء الفوري ليعكس هيبة وفخامة الخدمة المعمارية.'
+        philosophy: 'هندسة الواجهة تبث شعور الهدوء الفوري لعكيس هيبة وفخامة الخدمة المعمارية.'
       },
       'zaryab': {
         title: 'إحـيـاء هـويـة دار زريـاب لـلـتـراث والآلات الـفـنـيـة',
@@ -1016,7 +974,7 @@ document.addEventListener('DOMContentLoaded', () => {
         philosophy: 'تقاطعات فنية حركية تشبه توتر نبرات الآلات وعروق الأخشاب النادرة.'
       },
       'thuraya': {
-        title: 'تـأصـيـل بدائـل الـعـلامـة لـمـجـوهـرات ثـريـا الـراقـيـة',
+        title: 'تـأصـيـل ودائـل الـعـلامـة لـمـجـوهـرات ثـريـا الـراقـيـة',
         category: 'الهوية البصرية واللوجو',
         imageUrl: 'images/thuraya_jewelry_brand_2.png',
         client: 'دار ثريا للمجوهرات الفاخرة', year: '2025',
@@ -1117,12 +1075,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const formSubmitBtn = document.getElementById('form-submit-btn');
 
     let selectedBudget = 'bespoke';
-    const budgetLabels = {
-      'premium': '3,000$ (باقة التأسيس)',
-      'exclusive': '5,000$ (باقة التموضع الرقمي)',
-      'elite': '7,000$ (الباقة الشاملة)',
-      'bespoke': '10,000$+ (باقة المعماري المطلق)'
-    };
 
     budgetButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1137,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (contactForm) {
       contactForm.setAttribute('novalidate', '');
-      contactForm.addEventListener('submit', async e => {
+      contactForm.addEventListener('submit', e => {
         e.preventDefault();
         if (!formSubmitBtn) return;
 
@@ -1147,82 +1099,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formSubmitBtn.disabled = true;
         formSubmitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>يجري إرسال موجز مشروعك...</span>`;
 
-        const name = document.getElementById('form-name')?.value?.trim() || 'غير محدد';
-        const phone = document.getElementById('form-phone')?.value?.trim() || 'غير محدد';
-        const email = document.getElementById('form-email')?.value?.trim() || 'غير محدد';
-        const service = document.getElementById('form-service')?.value || 'غير محدد';
-        const message = document.getElementById('form-message')?.value?.trim() || 'غير محدد';
-        const budget = budgetLabels[selectedBudget] || 'غير محدد';
-
-        const serviceLabels = {
-          'visual-identity': 'الهوية البصرية والمفاهيم الإبداعية',
-          'web-development': 'تصميم وتطوير المواقع الفاخرة',
-          'creative-ads': 'الحملات والإعلانات الإبداعية',
-          'digital-content': 'صناعة المحتوى الرقمي الفاخر',
-          'social-media': 'إدارة وتنسيق قنوات التواصل الاجتماعي'
-        };
-        const serviceName = serviceLabels[service] || service;
-
-        // Honeypot check — if this hidden field has a value, it's a bot, silently stop.
-        const honeypot = document.getElementById('form-website')?.value?.trim();
-        if (honeypot) {
-          formSubmitBtn.disabled = false;
-          formSubmitBtn.innerHTML = original;
-          return;
-        }
-
-        // ============================================
-        // Web3Forms — every submission is sent directly to asrad901@gmail.com
-        // the moment the user clicks "submit" (no redirect, stays on this page).
-        // Access key is already configured below ✔
-        // ============================================
-        const WEB3FORMS_ACCESS_KEY = '9d150e66-8369-4784-83e4-ae3f29b1c4dc';
-
-        const submissionMessage = `
-طلب جديد من موقع أسراد
-
-معلومات العميل:
-- الاسم / الشركة: ${name}
-- رقم الهاتف: ${phone}
-- البريد الإلكتروني: ${email}
-
-تفاصيل المشروع:
-- الخدمة المطلوبة: ${serviceName}
-- الميزانية التقديرية: ${budget}
-
-الوصف والرؤية:
-${message}
-
-تاريخ الإرسال: ${new Date().toLocaleString('ar-SY')}
-المصدر: asrad.design
-        `.trim();
-
-        try {
-          const response = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json'
-            },
-            body: JSON.stringify({
-              access_key: WEB3FORMS_ACCESS_KEY,
-              subject: `طلب جديد من ${name} — موقع أسراد`,
-              from_name: 'موقع أسراد — نموذج التواصل',
-              name: name,
-              phone: phone,
-              email: email,
-              service: serviceName,
-              budget: budget,
-              message: submissionMessage
-            })
-          });
-
-          const result = await response.json();
-
-          if (!response.ok || !result.success) {
-            throw new Error(result.message || 'Submission failed');
-          }
-
+        setTimeout(() => {
           playSound('success');
           if (formSuccessBox) {
             formSuccessBox.classList.remove('hidden');
@@ -1233,7 +1110,7 @@ ${message}
           }
 
           formSubmitBtn.className = 'w-full py-4 rounded-xl font-extrabold text-sm tracking-wide transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden cursor-not-allowed bg-emerald-600 text-white shadow-md';
-          formSubmitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>تم الإرسال — تواصلنا معك خلال 24 ساعة</span>`;
+          formSubmitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>تم الإرسال — سنلتقي قريباً</span>`;
 
           ['form-name','form-phone','form-email','form-message'].forEach(id => {
             const el = document.getElementById(id);
@@ -1253,20 +1130,35 @@ ${message}
             formSubmitBtn.innerHTML = original;
             formSubmitBtn.disabled = false;
           }, 5000);
-
-        } catch (err) {
-          console.error('Form submission error:', err);
-          formSubmitBtn.disabled = false;
-          formSubmitBtn.innerHTML = original;
-          alert('حدث خطأ أثناء الإرسال. يرجى التواصل مباشرة عبر الواتساب: +963 935 878 256');
-        }
+        }, 2000);
       });
     }
   }
 
-  // =============================================
-  // BACK TO TOP
-  // =============================================
+  // ============================================================
+  // GLOBAL ANCHOR FIX — منع جميع روابط #hash من إضافة سجل
+  // في تاريخ المتصفح حتى يعمل زر الرجوع بشكل صحيح
+  // ============================================================
+  function initAnchorFix(lenis) {
+    document.addEventListener('click', (e) => {
+      const anchor = e.target.closest('a[href^="#"]');
+      if (!anchor) return;
+      // نتجاهل لو هو navbar link أو mobile-navlink (عندهم handler خاص)
+      if (anchor.classList.contains('nav-link') || anchor.classList.contains('mobile-navlink')) return;
+
+      const hash = anchor.getAttribute('href');
+      if (!hash || hash === '#') return;
+      const targetEl = document.querySelector(hash);
+      if (!targetEl) return;
+
+      e.preventDefault();
+      if (lenis) {
+        lenis.scrollTo(targetEl, { duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+      } else {
+        targetEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
   function initBackToTop(lenis) {
     const bttBtn = document.getElementById('footer-back-to-top');
     if (bttBtn && lenis) {
@@ -1287,52 +1179,74 @@ ${message}
     const mobileToggleBtn = document.getElementById('mobile-nav-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
 
-    if (mobileToggleBtn && mobileMenu) {
-      mobileToggleBtn.addEventListener('click', () => {
-        playSound('click');
-        const isOpen = mobileMenu.classList.contains('translate-x-0');
-        if (isOpen) {
-          gsap.to(mobileMenu, {
-            x: '100%',
-            opacity: 0,
-            duration: 0.4,
-            ease: 'power2.in',
-            onComplete: () => {
-              mobileMenu.classList.remove('translate-x-0', 'opacity-100');
-              mobileMenu.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
-            }
-          });
-          setHamburger(false);
-          if (lenis) lenis.start();
-        } else {
-          mobileMenu.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
-          mobileMenu.classList.add('translate-x-0', 'opacity-100');
-          gsap.fromTo(mobileMenu, 
-            { x: '100%' },
-            { x: '0%', duration: 0.5, ease: 'power3.out' }
-          );
-          setHamburger(true);
-          if (lenis) lenis.stop();
+    if (!mobileToggleBtn || !mobileMenu) return;
+
+    // ── باغ 1: نستخدم متغير isOpen بدل classList.contains
+    // لأن GSAP يكتب inline style يتعارض مع Tailwind
+    let menuIsOpen = false;
+
+    function openMenu() {
+      if (menuIsOpen) return;
+      menuIsOpen = true;
+      // أزيل pointer-events-none وأرجع الـ opacity
+      mobileMenu.classList.remove('pointer-events-none', 'opacity-0');
+      mobileMenu.classList.add('opacity-100');
+      // GSAP يتحكم بالـ x فقط، بدون لمس classList
+      gsap.set(mobileMenu, { x: '100%' });
+      gsap.to(mobileMenu, {
+        x: '0%',
+        duration: 0.45,
+        ease: 'power3.out'
+      });
+      setHamburger(true);
+      if (lenis) lenis.stop();
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      if (!menuIsOpen) return;
+      menuIsOpen = false;
+      gsap.to(mobileMenu, {
+        x: '100%',
+        duration: 0.38,
+        ease: 'power2.in',
+        onComplete: () => {
+          // بعد ما تخلص الأنيميشن نضيف pointer-events-none
+          mobileMenu.classList.add('pointer-events-none', 'opacity-0');
+          mobileMenu.classList.remove('opacity-100');
+          // نمسح الـ inline transform حتى ما يتعارض بالمرة الجاية
+          gsap.set(mobileMenu, { clearProps: 'x,transform' });
         }
       });
-
-      mobileMenu.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-          gsap.to(mobileMenu, {
-            x: '100%',
-            opacity: 0,
-            duration: 0.4,
-            ease: 'power2.in',
-            onComplete: () => {
-              mobileMenu.classList.remove('translate-x-0', 'opacity-100');
-              mobileMenu.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
-            }
-          });
-          setHamburger(false);
-          if (lenis) lenis.start();
-        });
-      });
+      setHamburger(false);
+      if (lenis) lenis.start();
+      document.body.style.overflow = '';
     }
+
+    // زر الهامبرغر
+    mobileToggleBtn.addEventListener('click', () => {
+      playSound('click');
+      menuIsOpen ? closeMenu() : openMenu();
+    });
+
+    // ── باغ 2: روابط التنقل — نمنع href الافتراضي حتى ما يضيف #section
+    // للـ history ويخلي زر الرجوع يطلع من الموقع
+    mobileMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault(); // منع إضافة #section للتاريخ
+        const targetId = link.getAttribute('href').slice(1); // "hero", "works"...
+        const targetEl = document.getElementById(targetId);
+        closeMenu();
+        // ننتظر انتهاء أنيميشن الإغلاق قبل التمرير
+        setTimeout(() => {
+          if (targetEl && lenis) {
+            lenis.scrollTo(targetEl, { duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+          } else if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+          }
+        }, 420);
+      });
+    });
 
     function setHamburger(isOpen) {
       const iconEl = document.getElementById('hamburger-icon');

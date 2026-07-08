@@ -1,113 +1,142 @@
-# ASRAD — Premium Design Studio Website
+<div align="center">
 
-موقع ويب متكامل لاستوديو تصميم فاخر (**ASRAD Premium Design Studio**)، مبني بالكامل بـ **HTML, CSS, JavaScript** بدون أي إطار عمل (Framework-free)، مع دعم كامل للغة العربية (RTL) وتجربة بصرية فاخرة بأنيميشن ثلاثي الأبعاد وتفاعلات حركية متقدمة.
+<img src="https://rawadalokla7.github.io/ASRAD/images/ASRAD-1.png" alt="ASRAD — Rooted in Elegance" width="100%">
 
-🔗 **Live Demo:** [asrad.design](https://asrad.design)
+# ASRAD — أسراد
+### Rooted in Elegance | استوديو تصميم فاخر للهويات البصرية والمنصات الرقمية
 
----
+[![Live Site](https://img.shields.io/badge/Live%20Site-asrad.design-0B2B23?style=for-the-badge)](https://asrad.design)
+[![Instagram](https://img.shields.io/badge/Instagram-@asradofficial-C9A961?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/asradofficial)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-Contact-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/963935878256)
 
-## ✨ المميزات (Features)
-
-- **تصميم فاخر بالكامل** بهوية بصرية ذهبية/خضراء داكنة (Forest Green & Gold).
-- **دعم اللغة العربية (RTL)** بشكل كامل ومتسق عبر كل الموقع.
-- **الوضع الليلي / النهاري (Dark & Light Mode)** مع تبديل سلس وألوان متناسقة بالكامل بكل وضع.
-- **خلفية تفاعلية ثلاثية الأبعاد** باستخدام **Three.js**.
-- **أنيميشن وتمرير سلس (Smooth Scroll)** عبر **GSAP** و **ScrollTrigger** و **Lenis**.
-- **قسم أعمالنا (Portfolio Grid)** بتصميم Bento متوازن (8/4) يعرض أعمال الاستوديو.
-- **قسم آراء العملاء (Testimonials)** بكروت متحركة عند التمرير.
-- **فورم تواصل حقيقي ومباشر** عبر [Web3Forms](https://web3forms.com) — الرسائل توصل مباشرة على الإيميل بدون أي تحويل أو باك إند.
-- **تحسين SEO** كامل (Meta Tags, Open Graph, Twitter Cards).
-- **تصميم متجاوب (Responsive)** يعمل على جميع الأجهزة (موبايل، تابلت، ديسكتوب).
-- **أيقونات حديثة** عبر [Lucide Icons](https://lucide.dev).
+</div>
 
 ---
 
-## 🛠️ التقنيات المستخدمة (Tech Stack)
+## 🇸🇦 عن المشروع
 
-| التقنية | الاستخدام |
+**أسراد** هو موقع الويب الرسمي لاستوديو تصميم سوري فاخر متخصص في **بناء الهويات البصرية، وتصميم وتطوير المنصات الرقمية الراقية، والحملات الإبداعية** للعلامات التجارية التي تسعى للتميز والرسوخ.
+
+هذا الريبو يحتوي على موقع الاستوديو نفسه — منصة تعريفية كاملة (One-page) مصممة ومبنية بالكامل من الصفر، تعكس فلسفة "الصمت البصري الفاخر" التي يتبناها الاستوديو في كل مخرجاته.
+
+> **"التصميم الجيد يُشيد ليعيش؛ كالعمارة تماماً تمنح المكان روحه الخالدة."**
+> — شعار أسراد
+
+### 🔗 [عرض الموقع مباشرة](https://asrad.design)
+
+---
+
+## ✨ المميزات
+
+- 🎨 **هوية بصرية متكاملة** — نظام ألوان (أخضر غامق `#051613` + ذهبي `#C9A961`)، خطوط Serif كلاسيكية، وموتيفات معمارية (الجبال، الصنوبر، الشمع) مطبّقة بانضباط عبر كل الصفحة.
+- 🖱️ **حركات وتفاعلات متقدمة (GSAP + ScrollTrigger)** — انتقالات سينمائية، Reveal للنصوص، Parallax، وحركة عناصر مرتبطة بالتمرير.
+- 🌐 **تصميم عربي RTL كامل** — الموقع مبني أصلاً بالعربية مع اتجاه من اليمين لليسار، بما يشمل التنسيق، الأيقونات، والحركات.
+- 📱 **متجاوب بالكامل (Responsive)** — تجربة متسقة على الموبايل، التابلت، والديسكتوب.
+- 🖼️ **معرض أعمال تفاعلي (Filterable Portfolio)** — تصنيف المشاريع حسب النوع (هوية بصرية / مواقع / سوشال ميديا / إعلانات).
+- 📩 **نموذج تواصل ذكي** — تحديد الخدمة والميزانية التقديرية مباشرة من الفورم.
+- ⚡ **أداء وتحميل سريع** — بنية HTML/CSS/JS خفيفة بدون فريمووركات ثقيلة، محسّنة للسرعة والـSEO.
+- 🔍 **SEO وMeta Tags كاملة** — Open Graph، Twitter Cards، ودعم اللغة العربية بمعرّف `ar_SY`.
+
+---
+
+## 🖼️ أعمال مختارة (Selected Work)
+
+نماذج من هويات بصرية وواجهات رقمية طوّرها استوديو أسراد لعلامات تجارية فاخرة في قطاعات العطور، العقارات، والمجوهرات — تعكس نفس فلسفة "الصمت البصري الفاخر" التي يبنى عليها الاستوديو.
+
+<table>
+<tr>
+<td width="33%" align="center">
+<img src="images/milan-parfum.png" alt="MILAN Parfum — Brand Identity System" width="100%">
+<br><b>MILAN Parfum</b><br>
+<sub>نظام هوية بصرية كامل لدار عطور فاخرة — شعار، لوحة ألوان، قرطاسية، وتغليف</sub>
+</td>
+<td width="33%" align="center">
+<img src="images/roddah-web.png" alt="Roddah — Real Estate Web Design" width="100%">
+<br><b>Roddah | روضة</b><br>
+<sub>واجهة موقع لشركة تصميم وبناء فلل وقصور سكنية راقية، بلغة عربية RTL كاملة</sub>
+</td>
+<td width="33%" align="center">
+<img src="images/thuraya-jewelry.png" alt="Thuraya Fine Jewelry — Brand Identity" width="100%">
+<br><b>Thuraya Fine Jewelry</b><br>
+<sub>هوية بصرية لدار مجوهرات فاخرة — شعار هندسي، تغليف، وشهادة أصالة</sub>
+</td>
+</tr>
+</table>
+
+---
+
+## 🛠️ التقنيات المستخدمة
+
+| الفئة | التقنية |
 |---|---|
-| **HTML5** | البنية الأساسية للموقع |
-| **CSS3** | التنسيق والتصميم المخصص |
-| **Tailwind CSS (CDN)** | نظام التصميم السريع (Utility-first) |
-| **JavaScript (Vanilla)** | كل التفاعلات والمنطق |
-| **GSAP + ScrollTrigger** | أنيميشن العناصر عند التمرير |
-| **Three.js** | الخلفية التفاعلية ثلاثية الأبعاد |
-| **Lenis** | تمرير سلس (Smooth Scrolling) |
-| **Lucide Icons** | الأيقونات |
-| **Web3Forms** | استقبال رسائل فورم التواصل |
+| البنية | HTML5, CSS3, Vanilla JavaScript |
+| الحركات | GSAP, ScrollTrigger |
+| النشر | Netlify (Custom Domain) + GitHub Pages |
+| الخطوط | Google Fonts (Serif Classic Family) |
+| التواصل | Web3Forms / WhatsApp API |
 
 ---
 
-## 📁 هيكل المشروع (Project Structure)
+## 📂 بنية المشروع
 
 ```
-asrad-website/
-├── index.html          # الصفحة الرئيسية وكل الأقسام
-├── style.css           # التنسيقات المخصصة (Dark & Light Mode)
-├── script.js           # كل التفاعلات والأنيميشن ومنطق الفورم
-├── images/              # جميع صور الموقع وأعمال الاستوديو
+ASRAD/
+├── index.html          # الصفحة الرئيسية (Single Page)
+├── images/             # أصول الهوية البصرية والمشاريع
+├── css/                # ملفات التنسيق
+├── js/                 # منطق الحركات والتفاعلات
 └── README.md
 ```
 
 ---
 
-## 🚀 التشغيل المحلي (Run Locally)
-
-المشروع لا يحتاج أي تثبيت (Build) أو حزم (Dependencies) — مجرد ملفات ثابتة (Static Files).
+## 🚀 التشغيل محلياً
 
 ```bash
-# 1. استنسخ المشروع
 git clone https://github.com/rawadalokla7/ASRAD.git
-
-# 2. ادخل للمجلد
-cd asrad-website
-
-# 3. شغّل سيرفر محلي بسيط (أي خيار من التالي)
-python -m http.server 5500
-# أو
-npx serve .
+cd ASRAD
+# افتح index.html مباشرة أو استخدم Live Server
 ```
 
-ثم افتح المتصفح على: `http://localhost:5500`
+---
 
-> ⚠️ ملاحظة: لا تفتح `index.html` مباشرة عبر `file://`، لأن فورم التواصل (Web3Forms) يحتاج بروتوكول `http(s)` للعمل بشكل صحيح.
+## 👤 عن الاستوديو
+
+أسراد استوديو منتقٍ يتعامل مع عدد محدود من العملاء كل ربع سنة، لضمان أعلى مستوى من التركيز والتوجيه المباشر (1:1) لكل مشروع. نخدم رواد الأعمال والعلامات التجارية في **المملكة العربية السعودية** ودول الخليج، مع قاعدة تأسيس في **دمشق، سوريا**.
+
+**الخدمات:**
+- تصميم الهوية البصرية والشعارات
+- تصميم وتطوير المواقع الفاخرة
+- الحملات والإعلانات الإبداعية
+- صناعة المحتوى الرقمي وإدارة السوشال ميديا
 
 ---
 
-## 📬 إعداد فورم التواصل (Web3Forms Setup)
+## 📬 التواصل
 
-فورم "تواصل معنا" يستخدم [Web3Forms](https://web3forms.com) لإرسال الرسائل مباشرة إلى البريد الإلكتروني دون أي باك إند:
-
-1. اذهب إلى [web3forms.com](https://web3forms.com) وأدخل بريدك الإلكتروني للحصول على **Access Key** مجاني فوري.
-2. فعّل المفتاح من خلال رابط التأكيد المُرسَل إلى بريدك.
-3. ضع المفتاح في `script.js`:
-
-```javascript
-const WEB3FORMS_ACCESS_KEY = 'YOUR_ACCESS_KEY_HERE';
-```
-
-عند الضغط على "إرسال"، تصل الرسالة فوراً إلى البريد الإلكتروني المرتبط بالمفتاح، دون أي تحويل أو إعادة توجيه للمستخدم.
+- 🌐 الموقع: [asrad.design](https://asrad.design)
+- 📸 إنستغرام: [@asradofficial](https://www.instagram.com/asradofficial)
+- 💬 واتساب: [+963 935 878 256](https://wa.me/963935878256)
+- ✉️ البريد: [asrad901@gmail.com](mailto:asrad901@gmail.com)
 
 ---
 
-## 🌐 النشر (Deployment)
+<div align="center">
 
-المشروع متوافق مع أي استضافة للملفات الثابتة (Static Hosting):
+## 🇬🇧 English Overview
 
-- **[Netlify](https://netlify.com)** — Drag & Drop مباشر للمجلد، أو ربط المستودع لنشر تلقائي مستمر (Continuous Deployment).
-- **[Vercel](https://vercel.com)**
-- **[GitHub Pages](https://pages.github.com)**
-- **[Cloudflare Pages](https://pages.cloudflare.com)**
+**ASRAD** is the official website for a Syria-based premium design studio specializing in **brand identity, luxury digital platforms, and creative advertising campaigns** for businesses that want a timeless, elegant presence.
 
----
+Built as a fully custom one-page site (no frameworks) featuring GSAP-powered scroll animations, a native Arabic RTL layout, a filterable project gallery, and a lead-qualifying contact form — designed end-to-end around the studio's "quiet luxury" visual language (deep forest green, gold accents, classical serif typography, architectural motifs).
 
-## 📄 الترخيص (License)
+**Stack:** HTML5 · CSS3 · Vanilla JS · GSAP / ScrollTrigger · Deployed on Netlify + GitHub Pages
 
-هذا المشروع جزء من بورتفوليو شخصي لعرض المهارات في التطوير الواجهي (Front-End Development).
-جميع الحقوق محفوظة © ASRAD Premium Design Studio.
+**Live:** [asrad.design](https://asrad.design)
+
+</div>
 
 ---
 
-## 👤 المطور (Developer)
-
-تم تطوير هذا الموقع كاملاً (التصميم، التطوير، الأنيميشن، والتكامل) كمشروع ضمن بورتفوليو **Rawad Khaled Al-Oqla** — مطور واجهات أمامية (Front-End Developer).
+<div align="center">
+<sub>© 2026 ASRAD — Rooted in Elegance. All rights reserved.</sub>
+</div>
