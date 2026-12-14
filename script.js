@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =============================================
     // HERO SLIDESHOW
     // =============================================
-    if (animate) initHeroSlideshow();
+    initHeroSlideshow();
 
     // =============================================
     // SERVICES
@@ -643,10 +643,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       slides.forEach((slide, i) => {
         if (i === index) {
-          gsap.to(slide, { opacity: 1, duration: 1, ease: 'power2.inOut' });
+          uiMotion.to(slide, { opacity: 1, duration: 1, ease: 'power2.inOut' });
           slide.classList.add('z-10');
         } else {
-          gsap.to(slide, { opacity: 0, duration: 1, ease: 'power2.inOut' });
+          uiMotion.to(slide, { opacity: 0, duration: 1, ease: 'power2.inOut' });
           slide.classList.remove('z-10');
         }
       });
@@ -675,6 +675,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startSlideTimer() {
       clearInterval(slideTimer);
+      if (!effects || document.hidden) return;
       slideTimer = setInterval(() => showSlide(currentSlideIndex + 1), 6000);
     }
 
@@ -686,6 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
         startSlideTimer();
       });
     });
+    document.addEventListener('visibilitychange', startSlideTimer);
     startSlideTimer();
   }
 
