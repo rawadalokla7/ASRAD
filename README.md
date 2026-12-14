@@ -3,9 +3,11 @@
 <img src="https://rawadalokla7.github.io/ASRAD/images/ASRAD-1.png" alt="ASRAD — Rooted in Elegance" width="100%">
 
 # ASRAD — أسراد
+
+[جرّب الموقع على GitHub Pages](https://rawadalokla7.github.io/ASRAD/) · يُحفظ طلب عرض السعر في قاعدة مستقلة ويظهر للزائر رقم متابعة بعد تأكيد الحفظ. يمكنه نسخ الموجز وإرساله بالبريد عند تعذّر التأكيد.
 ### Rooted in Elegance | استوديو تصميم فاخر للهويات البصرية والمنصات الرقمية
 
-[![Live Site](https://img.shields.io/badge/Live%20Site-asrad.design-0B2B23?style=for-the-badge)](https://asrad.design)
+[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-0B2B23?style=for-the-badge)](https://rawadalokla7.github.io/ASRAD/)
 [![Instagram](https://img.shields.io/badge/Instagram-@asradofficial-C9A961?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/asradofficial)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-Contact-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/963935878256)
 
@@ -22,7 +24,7 @@
 > **"التصميم الجيد يُشيد ليعيش؛ كالعمارة تماماً تمنح المكان روحه الخالدة."**
 > — شعار أسراد
 
-### 🔗 [عرض الموقع مباشرة](https://asrad.design)
+### 🔗 [عرض الموقع مباشرة](https://rawadalokla7.github.io/ASRAD/)
 
 ---
 
@@ -114,7 +116,7 @@ cd ASRAD
 
 ## 📬 التواصل
 
-- 🌐 الموقع: [asrad.design](https://asrad.design)
+- 🌐 الموقع: [GitHub Pages](https://rawadalokla7.github.io/ASRAD/)
 - 📸 إنستغرام: [@asradofficial](https://www.instagram.com/asradofficial)
 - 💬 واتساب: [+963 935 878 256](https://wa.me/963935878256)
 - ✉️ البريد: [asrad901@gmail.com](mailto:asrad901@gmail.com)
@@ -131,7 +133,7 @@ Built as a fully custom one-page site (no frameworks) featuring GSAP-powered scr
 
 **Stack:** HTML5 · CSS3 · Vanilla JS · GSAP / ScrollTrigger · Deployed on Netlify + GitHub Pages
 
-**Live:** [asrad.design](https://asrad.design)
+**Live:** [GitHub Pages](https://rawadalokla7.github.io/ASRAD/)
 
 </div>
 

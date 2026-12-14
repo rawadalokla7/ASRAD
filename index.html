@@ -7,17 +7,17 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
     <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="canonical" href="https://asrad.design" />
+    <link rel="canonical" href="https://rawadalokla7.github.io/ASRAD/" />
     <meta property="og:title" content="أسراد ديزاين ستوديو — ASRAD Premium Design Studio" />
     <meta property="og:description" content="استوديو تصميم فاخر متخصص في بناء الهويات البصرية والمنصات الرقمية للعلامات التجارية الراقية" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://asrad.design" />
-    <meta property="og:image" content="https://asrad.design/images/asrad-logo.png" />
+    <meta property="og:url" content="https://rawadalokla7.github.io/ASRAD/" />
+    <meta property="og:image" content="https://rawadalokla7.github.io/ASRAD/images/asrad-logo.png" />
     <meta property="og:locale" content="ar_SY" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="أسراد ديزاين ستوديو — ASRAD Premium Design Studio" />
     <meta name="twitter:description" content="استوديو تصميم فاخر متخصص في بناء الهويات البصرية والمنصات الرقمية" />
-    <meta name="twitter:image" content="https://asrad.design/images/asrad-logo.png" />
+    <meta name="twitter:image" content="https://rawadalokla7.github.io/ASRAD/images/asrad-logo.png" />
     <meta name="theme-color" content="#051613" />
     <meta name="msapplication-TileColor" content="#051613" />
     <meta name="description" content="أسراد — استوديو تصميم فاخر متخصص في بناء الهويات البصرية والمنصات الرقمية للعلامات التجارية الراقية" />
@@ -62,9 +62,9 @@
     "@type": "ProfessionalService",
     "name": "ASRAD Premium Design Studio",
     "alternateName": "أسراد ديزاين ستوديو",
-    "url": "https://asrad.design",
-    "logo": "https://asrad.design/images/asrad-logo.png",
-    "image": "https://asrad.design/images/asrad-logo.png",
+    "url": "https://rawadalokla7.github.io/ASRAD/",
+    "logo": "https://rawadalokla7.github.io/ASRAD/images/asrad-logo.png",
+    "image": "https://rawadalokla7.github.io/ASRAD/images/asrad-logo.png",
     "description": "استوديو تصميم فاخر متخصص في بناء الهويات البصرية والمنصات الرقمية للعلامات التجارية الراقية",
     "email": "asrad901@gmail.com",
     "telephone": "+963935878256",
@@ -1220,7 +1220,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">رقم الهاتف أو الواتساب</label>
                     <input 
-                      id="form-phone"
+                      id="form-phone" maxlength="40"
                       type="tel"
                       required
                       placeholder="05xxxxxxx"
@@ -1231,7 +1231,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">الاسم أو اسم المنشأة / الشركة</label>
                     <input 
-                      id="form-name"
+                      id="form-name" maxlength="100"
                       type="text"
                       required
                       placeholder="مثال: شركة ميلان الراقية"
@@ -1259,7 +1259,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">البريد الإلكتروني</label>
                     <input 
-                      id="form-email"
+                      id="form-email" maxlength="254"
                       type="email"
                       required
                       placeholder="client@company.com"
@@ -1297,7 +1297,7 @@
                 <div class="space-y-2">
                   <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">أخبرنا عن رؤيتك وأهداف علامتك التجارية</label>
                   <textarea 
-                    id="form-message"
+                    id="form-message" maxlength="3200"
                     rows="4"
                     required
                     placeholder="اكتب نبذة مختصرة عن توجه مشروعك وما تطمح إلى تشييده من خلال أسراد..."
@@ -1309,14 +1309,16 @@
                 <div class="pt-4 relative">
                   
                   <!-- Success Box (Initially hidden) -->
-                  <div id="form-success-box" class="hidden mb-4 bg-[#0E4027]/80 border border-emerald-500/30 p-4 rounded-xl text-right text-[#F7F1E5] flex items-center justify-between transition-all duration-300">
+                  <p class="mb-3 text-xs text-[#F7F1E5]/80">تُحفظ بيانات التواصل والموجز للرد على طلبك. تجنّب كلمات المرور وبيانات الدفع.</p>
+                  <div role="alert"><a class="hidden block mb-3 text-sm text-amber-200 underline" id="brief-fallback">تعذر تأكيد الاستلام. راجع رقم الهاتف أو انسخ الموجز واضغط هنا لإرساله بالبريد.</a></div>
+                  <div role="status" id="form-success-box" class="hidden mb-4 bg-[#0E4027]/80 border border-emerald-500/30 p-4 rounded-xl text-right text-[#F7F1E5] flex items-center justify-between transition-all duration-300">
                     <div class="flex items-center gap-2.5">
                       <div class="p-1 bg-emerald-500 rounded-full text-black flex items-center justify-center">
                         <i data-lucide="check" class="w-4 h-4"></i>
                       </div>
                       <div>
-                        <span class="block text-xs font-bold text-emerald-400">تم استقبال تطلعك الإبداعي بنجاح!</span>
-                        <span class="block text-[10px] text-[#F7F1E5]/80 mt-0.5">سيقوم مهندسو الهويات والمصممات بالتواصل معك هاتفياً وبريدياً في الغد.</span>
+                        <span class="block text-xs font-bold text-emerald-400">تم استلام موجزك</span>
+                        <span class="block text-[10px] text-[#F7F1E5]/80 mt-0.5">رقم المتابعة <bdi id="brief-receipt" dir="ltr"></bdi></span>
                       </div>
                     </div>
                   </div>
@@ -1326,10 +1328,11 @@
                     id="form-submit-btn"
                     class="w-full py-4 rounded-xl font-extrabold text-sm tracking-wide transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden cursor-pointer bg-gradient-to-r from-[#C8A053] to-[#EAD093] text-[#051613] hover:brightness-105 shadow-xl shadow-[#C8A053]/10"
                   >
-                    <span id="submit-text-label">أرسل موجز الهوية لتبدأ مشروعك</span>
+                    <span id="submit-text-label">إرسال طلب عرض سعر</span>
                     <span id="submit-icon-wrapper" class="flex items-center"><i data-lucide="send" class="w-4 h-4"></i></span>
                   </button>
-                  <p class="text-[10px] text-[#F7F1E5]/40 text-center mt-3 font-mono">يتم إرسال بياناتك مباشرة إلى مهندسي الهويات في أسراد</p>
+                  <button type="button" id="brief-copy" class="w-full py-3 rounded-xl border border-[#C8A053] text-sm">نسخ الموجز</button>
+                  <p class="text-[10px] text-[#F7F1E5]/40 text-center mt-3 font-mono">تراجع التفاصيل وتُرسلها بنفسك من بريدك.</p>
 
                 </div>
 

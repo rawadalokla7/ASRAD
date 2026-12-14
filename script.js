@@ -1087,52 +1087,80 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    if (contactForm) {
-      contactForm.setAttribute('novalidate', '');
-      contactForm.addEventListener('submit', e => {
-        e.preventDefault();
-        if (!formSubmitBtn) return;
-
-        playSound('click');
-
-        const original = formSubmitBtn.innerHTML;
-        formSubmitBtn.disabled = true;
-        formSubmitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span>يجري إرسال موجز مشروعك...</span>`;
-
-        setTimeout(() => {
-          playSound('success');
-          if (formSuccessBox) {
-            formSuccessBox.classList.remove('hidden');
-            gsap.fromTo(formSuccessBox, 
-              { opacity: 0, y: -10 },
-              { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
-            );
-          }
-
-          formSubmitBtn.className = 'w-full py-4 rounded-xl font-extrabold text-sm tracking-wide transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden cursor-not-allowed bg-emerald-600 text-white shadow-md';
-          formSubmitBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>تم الإرسال — سنلتقي قريباً</span>`;
-
-          ['form-name','form-phone','form-email','form-message'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.value = '';
-          });
-
-          setTimeout(() => {
-            if (formSuccessBox) {
-              gsap.to(formSuccessBox, {
-                opacity: 0,
-                y: -10,
-                duration: 0.3,
-                onComplete: () => formSuccessBox.classList.add('hidden')
-              });
-            }
-            formSubmitBtn.className = 'w-full py-4 rounded-xl font-extrabold text-sm tracking-wide transition-all duration-300 flex items-center justify-center gap-2 relative overflow-hidden cursor-pointer bg-gradient-to-r from-[#C8A053] to-[#EAD093] text-[#051613] hover:brightness-105 shadow-xl shadow-[#C8A053]/10';
-            formSubmitBtn.innerHTML = original;
-            formSubmitBtn.disabled = false;
-          }, 5000);
-        }, 2000);
-      });
+    if (!contactForm || !formSubmitBtn) return;
+    const field = key => document.getElementById('form-' + key);
+    function getBrief() {
+      const service = field('service').selectedOptions[0]?.textContent.trim() || field('service').value;
+      const budget = Array.from(budgetButtons).find(btn => btn.getAttribute('data-budget') === selectedBudget);
+      return [
+        'الاسم  ' + field('name').value.trim(),
+        'الهاتف  ' + field('phone').value.trim(),
+        'البريد  ' + field('email').value.trim(),
+        'الخدمة  ' + service,
+        'الميزانية  ' + (budget?.textContent.trim() || 'نتفق عليها لاحقاً'),
+        '', field('message').value.trim()
+      ].join('\n');
     }
+    document.getElementById('brief-copy')?.addEventListener('click',async e=>{
+      const btn=e.currentTarget, brief=getBrief();
+      try {
+        await navigator.clipboard.writeText(brief);
+        btn.textContent='تم النسخ';
+        setTimeout(()=>{btn.textContent='نسخ الموجز'},1800);
+      } catch { window.prompt('انسخ موجزك',brief); }
+    });
+
+    async function saveInquiry(payload) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 14000);
+      try {
+        const response = await fetch("https://rawad-project-brief.radiantislet129.chatgpt.site/inquiries", {
+          method: "POST", headers: {"Content-Type":"application/json"}, credentials: "omit",
+          body: JSON.stringify(payload), signal: controller.signal, referrerPolicy: "no-referrer"
+        });
+        if (response.status !== 201) throw new Error("Unconfirmed");
+        const data = await response.json();
+        if (!data.ok || !/^[a-f0-9-]{36}$/i.test(data.receipt)) throw new Error("No receipt");
+        return data.receipt.slice(0,8).toUpperCase();
+      } finally { clearTimeout(timeout); }
+    }
+
+    const fallback = document.getElementById('brief-fallback');
+    const clearStatus = () => {
+      formSuccessBox.classList.add('hidden');
+      fallback.classList.add('hidden');
+    };
+    contactForm.addEventListener('input',clearStatus);
+    budgetButtons.forEach(b=>b.addEventListener('click', clearStatus));
+    contactForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if(formSubmitBtn.disabled || field('website')?.value || !contactForm.reportValidity()) return;
+      clearStatus();
+      for (const key of ['name','phone','message']) {
+        if(!field(key).value.trim()){field(key).focus();return;}
+      }
+      const brief=getBrief();
+      const budget = Array.from(budgetButtons).find(btn => btn.getAttribute('data-budget') === selectedBudget);
+      const service=field('service').selectedOptions[0]?.textContent.trim() || field('service').value;
+      formSubmitBtn.disabled=true;
+      contactForm.setAttribute('aria-busy','true');
+      try {
+        const receipt = await saveInquiry({source:'asrad',name:field('name').value.trim(),
+          email:field('email').value.trim(),phone:field('phone').value.trim(),
+          subject:service+' | '+(budget?.textContent.trim() || 'نتفق عليها لاحقاً'),
+          message:field('message').value.trim()});
+        if(brief===getBrief()) contactForm.reset();
+        document.getElementById('brief-receipt').textContent=receipt;
+        formSuccessBox.classList.remove('hidden');
+      } catch {
+        const url='mailto:asrad901@gmail.com?subject='+encodeURIComponent('طلب عرض سعر من أسراد')+'&body='+encodeURIComponent(brief);
+        fallback.href=url.length<1900 ? url : 'mailto:asrad901@gmail.com';
+        fallback.classList.remove('hidden');
+      } finally {
+        formSubmitBtn.disabled=false;
+        contactForm.removeAttribute('aria-busy');
+      }
+    });
   }
 
   // ============================================================
