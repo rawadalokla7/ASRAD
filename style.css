@@ -1645,3 +1645,11 @@ body.light-mode .testimonial-card .border-\[\#C8A053\]\/10 {
 body.light-mode .testimonial-card i[data-lucide="quote"] {
   color: rgba(200, 160, 83, 0.15) !important;
 }
+
+.budget-opt-btn { padding: .8rem; font-size: .83rem; border: 1px solid #aa8747; border-radius: .75rem; cursor: pointer; }
+.budget-opt-btn[aria-pressed=true] { background: #c8a053; color:#051613; font-weight:700; }
+.budget-opt-btn:focus-visible, .work-card:focus-visible { outline:3px solid #c8a053; outline-offset:4px; }
+#work-lightbox[inert] {visibility:hidden;}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

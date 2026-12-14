@@ -9,40 +9,39 @@ document.addEventListener('DOMContentLoaded', () => {
   // =============================================
   // LOADING SCREEN
   // =============================================
-  const loadingScreen = document.createElement('div');
-  loadingScreen.id = 'loading-screen';
-  loadingScreen.innerHTML = `
-    <svg width="60" height="60" viewBox="0 0 500 500" fill="none" style="animation: spin 2s linear infinite;">
-      <circle cx="250" cy="250" r="235" stroke="#C8A053" stroke-width="2" fill="none" opacity="0.3"/>
-      <circle cx="250" cy="250" r="215" stroke="#C8A053" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.5"/>
-      <text x="248" y="280" text-anchor="middle" fill="#C8A053" font-size="120" font-family="'Cinzel', serif" font-weight="600" letter-spacing="-8">RA</text>
-    </svg>
-    <div class="loading-bar"><div class="loading-bar-fill" id="loading-fill"></div></div>
-    <span style="font-family: 'Cinzel', serif; font-size: 11px; color: #C8A053; letter-spacing: 0.3em; text-transform: uppercase;">Rooted in Elegance</span>
-  `;
-  document.body.appendChild(loadingScreen);
-
-  let loadProgress = 0;
-  const loadingFill = () => {
-    loadProgress += Math.random() * 15;
-    if (loadProgress > 100) loadProgress = 100;
-    const fill = document.getElementById('loading-fill');
-    if (fill) fill.style.width = loadProgress + '%';
-    if (loadProgress < 100) setTimeout(loadingFill, 100 + Math.random() * 200);
-    else {
-      setTimeout(() => {
-        loadingScreen.classList.add('hidden');
-        initApp();
-      }, 400);
-    }
+  // Forms must work even when animation dependencies fail to load.
+  const effects = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap;
+  const uiMotion = effects || {
+    set() {},
+    to(el, options) {
+      if (options.opacity !== undefined) el.style.opacity = String(options.opacity);
+      options.onComplete?.();
+    },
   };
-  loadingFill();
+  queueMicrotask(() => {
+    initContactForm();
+    initApp();
+  });
 
   function initApp() {
     // =============================================
     // LENIS SMOOTH SCROLL
     // =============================================
-    const lenis = new Lenis({
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nativeScroll = {
+      start() {}, stop() {},
+      scrollTo(el) {
+        if (typeof el === 'number') window.scrollTo(0,el);
+        else el?.scrollIntoView?.();
+      },
+      on(event, handler) {
+        if (event === 'scroll') window.addEventListener('scroll', () => handler({
+          scroll: window.scrollY, limit: Math.max(1, document.documentElement.scrollHeight - innerHeight)
+        }), {passive:true});
+      }
+    };
+    const animate = !reduced && window.gsap && window.ScrollTrigger;
+    const lenis = !animate || !window.Lenis ? nativeScroll : new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
@@ -52,28 +51,19 @@ document.addEventListener('DOMContentLoaded', () => {
       touchMultiplier: 2,
     });
 
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
+    if (lenis !== nativeScroll) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(time => lenis.raf(time * 1000));
     }
-    requestAnimationFrame(raf);
-
-    // Connect Lenis to GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
-
-    // =============================================
-    // WEBGL GOLDEN MESH BACKGROUND
-    // =============================================
-    initWebGL();
+    initLightbox(lenis);
+    if (animate && window.THREE) {
+      try { initWebGL(); } catch { document.documentElement.classList.add('no-webgl'); }
+    }
 
     // =============================================
     // GOLDEN PARTICLES
     // =============================================
-    initParticles();
+    if (animate) initParticles();
 
     // =============================================
     // ENHANCED CURSOR
@@ -93,17 +83,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // =============================================
     // GSAP SCROLL ANIMATIONS
     // =============================================
-    initGSAPAnimations();
+    if (animate) initGSAPAnimations();
 
     // =============================================
     // 3D TILT CARDS
     // =============================================
-    initTiltCards();
+    if (animate) initTiltCards();
 
     // =============================================
     // KINETIC TYPOGRAPHY
     // =============================================
-    initKineticTypography();
+    if (animate) initKineticTypography();
 
     // =============================================
     // NAVBAR SCROLL
@@ -113,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // =============================================
     // HERO SLIDESHOW
     // =============================================
-    initHeroSlideshow();
+    if (animate) initHeroSlideshow();
 
     // =============================================
     // SERVICES
@@ -128,13 +118,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // =============================================
     // LIGHTBOX
     // =============================================
-    initLightbox(lenis);
-
     // =============================================
     // CONTACT FORM
     // =============================================
-    initContactForm();
-
     // =============================================
     // BACK TO TOP
     // =============================================
@@ -838,7 +824,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Animate detail card
         const detailCard = document.getElementById('service-detail-card');
         if (detailCard) {
-          gsap.to(detailCard, {
+          uiMotion.to(detailCard, {
             opacity: 0,
             y: 15,
             duration: 0.25,
@@ -857,7 +843,7 @@ document.addEventListener('DOMContentLoaded', () => {
               }
               if (typeof lucide !== 'undefined') lucide.createIcons();
 
-              gsap.to(detailCard, {
+              uiMotion.to(detailCard, {
                 opacity: 1,
                 y: 0,
                 duration: 0.4,
@@ -889,7 +875,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const grid = document.getElementById('works-grid');
         const activeFilter = tab.getAttribute('data-filter');
         if (grid) {
-          gsap.to(grid, {
+          uiMotion.to(grid, {
             opacity: 0.3,
             y: 8,
             duration: 0.25,
@@ -899,7 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cat = card.getAttribute('data-category');
                 card.style.display = (activeFilter === 'all' || cat === activeFilter) ? 'block' : 'none';
               });
-              gsap.to(grid, {
+              uiMotion.to(grid, {
                 opacity: 1,
                 y: 0,
                 duration: 0.4,
@@ -996,9 +982,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxDesc = document.getElementById('lightbox-desc');
     const lightboxPhilosophy = document.getElementById('lightbox-philosophy');
 
+    let opener;
     function openLightbox(workId) {
       const data = workDatabase[workId];
       if (!data || !lightbox) return;
+      opener = document.activeElement;
+      lightbox.inert = false;
+      lightbox.removeAttribute('aria-hidden');
+      if (lightboxImage) lightboxImage.alt = data.title;
 
       playSound('click');
 
@@ -1015,7 +1006,8 @@ document.addEventListener('DOMContentLoaded', () => {
       lightbox.classList.add('opacity-100');
 
       const card = lightbox.querySelector('.relative.w-full.max-w-4xl');
-      if (card) {
+      lightboxCloseBtn?.focus({preventScroll:true});
+      if (card && window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         gsap.fromTo(card, 
           { scale: 0.9, opacity: 0 },
           { scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' }
@@ -1027,33 +1019,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closeLightbox() {
-      if (!lightbox) return;
+      if (!lightbox || lightbox.inert) return;
+      opener?.focus?.({preventScroll:true});
+      lightbox.inert = true;
+      lightbox.setAttribute('aria-hidden','true');
 
       playSound('click');
 
-      const card = lightbox.querySelector('.relative.w-full.max-w-4xl');
-      if (card) {
-        gsap.to(card, {
-          scale: 0.9,
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.in',
-          onComplete: () => {
-            lightbox.classList.remove('opacity-100');
-            lightbox.classList.add('opacity-0', 'pointer-events-none');
-          }
-        });
-      } else {
-        lightbox.classList.remove('opacity-100');
-        lightbox.classList.add('opacity-0', 'pointer-events-none');
-      }
-
+      lightbox.classList.remove('opacity-100');
+      lightbox.classList.add('opacity-0', 'pointer-events-none');
       document.body.style.overflow = '';
       if (lenis) lenis.start();
     }
 
     document.querySelectorAll('.work-card').forEach(card => {
-      card.addEventListener('click', () => openLightbox(card.getAttribute('data-id')));
+      card.tabIndex = 0;
+      card.setAttribute('role','button');
+      card.setAttribute('aria-haspopup','dialog');
+      card.addEventListener('keydown', e => {
+        if (e.target === card && ['Enter',' '].includes(e.key)) { e.preventDefault(); card.click(); }
+      });
+      card.addEventListener('click', () => { card.focus({preventScroll:true}); openLightbox(card.dataset.id); });
     });
 
     if (lightboxBgClose) lightboxBgClose.addEventListener('click', closeLightbox);
@@ -1061,7 +1047,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (lightboxCloseBottom) lightboxCloseBottom.addEventListener('click', closeLightbox);
 
     document.addEventListener('keydown', e => {
+      if (!lightbox || lightbox.inert) return;
       if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'Tab') {
+        const controls = [...lightbox.querySelectorAll('button,a[href]')].filter(el=>el.getClientRects().length);
+        const first=controls[0], last=controls[controls.length-1];
+        if (first && e.shiftKey && document.activeElement===first) {e.preventDefault();last.focus();}
+        else if (last && !e.shiftKey && document.activeElement===last) {e.preventDefault();first.focus();}
+      }
     });
   }
 
@@ -1074,16 +1067,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const formSuccessBox = document.getElementById('form-success-box');
     const formSubmitBtn = document.getElementById('form-submit-btn');
 
-    let selectedBudget = 'bespoke';
+    let selectedBudget = null;
+    const clearBudget = () => {
+      selectedBudget = null;
+      budgetButtons.forEach(btn=>btn.setAttribute('aria-pressed','false'));
+    };
+    clearBudget();
 
     budgetButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         playSound('click');
-        selectedBudget = btn.getAttribute('data-budget');
-        budgetButtons.forEach(b => {
-          b.className = 'budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-medium border transition-all duration-300 cursor-pointer bg-[#051613] border-[#C8A053]/10 text-[#F7F1E5]/70';
-        });
-        btn.className = 'budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-bold border transition-all duration-300 cursor-pointer bg-[#C8A053] text-[#051613] border-[#C8A053] shadow-md shadow-[#C8A053]/10';
+        const previous = selectedBudget;
+        clearBudget();
+        if (previous !== btn.dataset.budget) {
+          selectedBudget = btn.dataset.budget;
+          btn.setAttribute('aria-pressed','true');
+        }
       });
     });
 
@@ -1130,6 +1129,7 @@ document.addEventListener('DOMContentLoaded', () => {
       formSuccessBox.classList.add('hidden');
       fallback.classList.add('hidden');
     };
+    field('phone').addEventListener('input', () => field('phone').setCustomValidity(''));
     contactForm.addEventListener('input',clearStatus);
     budgetButtons.forEach(b=>b.addEventListener('click', clearStatus));
     contactForm.addEventListener('submit', async e => {
@@ -1138,6 +1138,12 @@ document.addEventListener('DOMContentLoaded', () => {
       clearStatus();
       for (const key of ['name','phone','message']) {
         if(!field(key).value.trim()){field(key).focus();return;}
+      }
+      const phone = field('phone').value.trim();
+      if (!/^[+\d\s().٠-٩-]+$/.test(phone) || phone.replace(/[^\d٠-٩]/g,'').length < 6) {
+        field('phone').setCustomValidity('أدخل رقم هاتف صحيحاً من ستة أرقام على الأقل');
+        field('phone').reportValidity();
+        return;
       }
       const brief=getBrief();
       const budget = Array.from(budgetButtons).find(btn => btn.getAttribute('data-budget') === selectedBudget);
@@ -1149,7 +1155,7 @@ document.addEventListener('DOMContentLoaded', () => {
           email:field('email').value.trim(),phone:field('phone').value.trim(),
           subject:service+' | '+(budget?.textContent.trim() || 'نتفق عليها لاحقاً'),
           message:field('message').value.trim()});
-        if(brief===getBrief()) contactForm.reset();
+        if(brief===getBrief()) { contactForm.reset(); clearBudget(); }
         document.getElementById('brief-receipt').textContent=receipt;
         formSuccessBox.classList.remove('hidden');
       } catch {
@@ -1220,8 +1226,8 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileMenu.classList.remove('pointer-events-none', 'opacity-0');
       mobileMenu.classList.add('opacity-100');
       // GSAP يتحكم بالـ x فقط، بدون لمس classList
-      gsap.set(mobileMenu, { x: '100%' });
-      gsap.to(mobileMenu, {
+      uiMotion.set(mobileMenu, { x: '100%' });
+      uiMotion.to(mobileMenu, {
         x: '0%',
         duration: 0.45,
         ease: 'power3.out'
@@ -1234,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeMenu() {
       if (!menuIsOpen) return;
       menuIsOpen = false;
-      gsap.to(mobileMenu, {
+      uiMotion.to(mobileMenu, {
         x: '100%',
         duration: 0.38,
         ease: 'power2.in',
@@ -1243,7 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
           mobileMenu.classList.add('pointer-events-none', 'opacity-0');
           mobileMenu.classList.remove('opacity-100');
           // نمسح الـ inline transform حتى ما يتعارض بالمرة الجاية
-          gsap.set(mobileMenu, { clearProps: 'x,transform' });
+          uiMotion.set(mobileMenu, { clearProps: 'x,transform' });
         }
       });
       setHamburger(false);

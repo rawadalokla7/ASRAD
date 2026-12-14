@@ -887,7 +887,7 @@
       </div>
 
       <!-- Immersive Lightbox Modal container (controlled by script.js) -->
-      <div id="work-lightbox" class="fixed inset-0 z-50 bg-[#051613]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8 transition-opacity duration-300 opacity-0 pointer-events-none">
+      <div id="work-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-hidden="true" inert class="fixed inset-0 z-50 bg-[#051613]/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8 transition-opacity duration-300 opacity-0 pointer-events-none">
         <!-- Click outside background close -->
         <div id="lightbox-bg-close" class="absolute inset-0 cursor-pointer"></div>
 
@@ -903,7 +903,7 @@
           <!-- Text Column (Right on Desktop, Bottom on Mobile) -->
           <div class="md:col-span-6 p-6 md:p-8 flex flex-col justify-between text-right overflow-y-auto max-h-[500px] md:max-h-none">
             <!-- Close icon button -->
-            <button id="lightbox-close" class="absolute top-4 left-4 p-2 rounded-full bg-[#0E4027]/50 border border-[#C8A053]/25 text-[#C8A053] hover:bg-[#C8A053] hover:text-[#051613] transition-all duration-300 cursor-pointer">
+            <button id="lightbox-close" aria-label="إغلاق" class="absolute top-4 left-4 p-2 rounded-full bg-[#0E4027]/50 border border-[#C8A053]/25 text-[#C8A053] hover:bg-[#C8A053] hover:text-[#051613] transition-all duration-300 cursor-pointer">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
@@ -1220,7 +1220,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">رقم الهاتف أو الواتساب</label>
                     <input 
-                      id="form-phone" maxlength="40"
+                      id="form-phone" inputmode="tel" autocomplete="tel" title="أدخل رقم هاتف مع رمز الدولة" maxlength="40"
                       type="tel"
                       required
                       placeholder="05xxxxxxx"
@@ -1231,7 +1231,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">الاسم أو اسم المنشأة / الشركة</label>
                     <input 
-                      id="form-name" maxlength="100"
+                      id="form-name" autocomplete="name" maxlength="100"
                       type="text"
                       required
                       placeholder="مثال: شركة ميلان الراقية"
@@ -1259,7 +1259,7 @@
                   <div class="space-y-2">
                     <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase">البريد الإلكتروني</label>
                     <input 
-                      id="form-email" maxlength="254"
+                      id="form-email" autocomplete="email" maxlength="254"
                       type="email"
                       required
                       placeholder="client@company.com"
@@ -1286,10 +1286,11 @@
                 <div class="space-y-2">
                   <label class="block text-xs font-bold text-[#F7F1E5]/75 uppercase mb-2">الميزانية التقديرية للاستثمار (ر.س)</label>
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="budget-options-container">
-                    <button type="button" class="budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-medium border transition-all duration-300 cursor-pointer bg-[#051613] border-[#C8A053]/10 text-[#F7F1E5]/70" data-budget="premium">3,000ر.س (باقة التأسيس)</button>
-                    <button type="button" class="budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-medium border transition-all duration-300 cursor-pointer bg-[#051613] border-[#C8A053]/10 text-[#F7F1E5]/70" data-budget="exclusive">5,000ر.س (باقة التموضع الرقمي)</button>
-                    <button type="button" class="budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-medium border transition-all duration-300 cursor-pointer bg-[#051613] border-[#C8A053]/10 text-[#F7F1E5]/70" data-budget="elite">7,000ر.س (الباقة الشاملة)</button>
-                    <button type="button" class="budget-opt-btn py-3 px-4 rounded-xl text-center text-xs font-bold border transition-all duration-300 cursor-pointer bg-[#C8A053] text-[#051613] border-[#C8A053] shadow-md shadow-[#C8A053]/10" data-budget="bespoke">10,000ر.س+ (باقة المعماري المطلق)</button>
+                    <button type="button" class="budget-opt-btn" aria-pressed="false" data-budget="premium">3,000ر.س (باقة التأسيس)</button>
+                    <button type="button" class="budget-opt-btn" aria-pressed="false" data-budget="exclusive">5,000ر.س (باقة التموضع الرقمي)</button>
+                    <button type="button" class="budget-opt-btn" aria-pressed="false" data-budget="elite">7,000ر.س (الباقة الشاملة)</button>
+                    <button type="button" class="budget-opt-btn" aria-pressed="false" data-budget="bespoke">10,000ر.س+ (باقة المعماري المطلق)</button>
+<p class="col-span-full text-xs">يمكنك ترك الميزانية مفتوحة. اضغط على الباقة مرة أخرى لإلغاء اختيارها.</p>
                   </div>
                 </div>
 
