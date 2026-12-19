@@ -1,0 +1,18 @@
+{
+  "name": "asrad-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/check.mjs",
+    "start": "node tools/server.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/cairo": "5.3.1",
+    "@fontsource-variable/noto-naskh-arabic": "5.2.8",
+    "sharp": "0.34.3",
+    "playwright-core": "1.56.1",
+    "axe-core": "4.10.3",
+    "prettier": "3.6.2"
+  }
+}

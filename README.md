@@ -1,29 +1,44 @@
 # ASRAD · أسراد
 
-**An independent Arabic design portfolio by [Rawad Khaled Alokla](https://github.com/rawadalokla7)**
+An Arabic and English portfolio by [Rawad Khaled Alokla](https://github.com/rawadalokla7). A visitor can open a visual study, select **Start a similar project**, check the prefilled reference and prepare a brief without creating an account.
 
-[Explore the site](https://rawadalokla7.github.io/ASRAD/) · [Markup](index.html) · [Interaction logic](script.js) · [Styles](style.css)
+[العربية](https://rawadalokla7.github.io/ASRAD/) · [English](https://rawadalokla7.github.io/ASRAD/en/) · [Property website study](https://rawadalokla7.github.io/ASRAD/en/#project-rowdah) · [Short film](docs/asrad.mp4)
 
-![ASRAD visual identity](images/ASRAD-1.png)
+![Arabic home page](docs/ar.jpg)
 
-## Design question
+<div dir="rtl">
 
-How can a visitor explore a visual identity and describe a project from a phone? I designed this independent concept around two tasks. A visitor filters a gallery of sample work, then selects a service and budget to prepare a brief. The visual examples are personal design exercises.
+## عن أسراد
 
-## How the interface handles failure
+معرض شخصي لثماني دراسات في الهويات والتغليف وتصميم المواقع والمحتوى. اختر مثالاً ثم اضغط «أريد مشروعاً مشابهاً» لنقل اسم المشروع والخدمة إلى الموجز. الميزانية والموعد اختياريان. يُعرض رقم متابعة بعد تأكيد خدمة الاستقبال، ويمكن نسخ النص أو فتح مسوّدة بريد إذا تعذر التأكيد.
 
-- **Arabic layout** — Right-to-left navigation and forms, with GSAP for scroll animation.
-- **Submission** — The form waits for a successful response containing a valid receipt before showing a short reference.
-- **Unconfirmed requests** — Visitors can copy their brief or open an email draft if the service does not confirm the request.
+</div>
 
-## Review locally
+## Design and engineering
 
-Run `python -m http.server 8080 --bind 127.0.0.1` from the repository root and open `http://127.0.0.1:8080/`. Try the gallery filters, narrow the viewport, then check the form using the keyboard. The form uses a live external intake service. Stop before submission or mock the network request during testing.
+- **Two static pages.** [The shared template](tools/build.mjs) renders both directions from [one catalogue](tools/content.mjs). Both pages provide language metadata, canonical links and structured collection data.
+- **An editorial gallery.** A native dialog supports project permalinks, Back, Escape, arrow keys and horizontal swipes. The feature carousel starts paused, respects reduced motion and pauses in background tabs. Audio is opt-in.
+- **Local assets.** Cairo and Noto Naskh Arabic are self-hosted under the included font licenses. Responsive WebP exports keep the original PNGs intact. The UI requires no runtime CSS compiler, external fonts or third-party scripts.
+- **A recoverable enquiry flow.** The form sends only the existing six-field contract. Confirmation requires HTTP 201, an explicit success flag and a receipt. A failed response leaves the draft intact. Editing while a request is pending cannot reset the newer draft.
+- **Scope.** These are independent studies. The work is not presented as commissioned client results. The enquiry API runs separately from this repository.
 
-## عن المشروع
+| Arabic on mobile | English on mobile |
+| --- | --- |
+| ![Arabic](docs/ar-mobile.jpg) | ![English](docs/en-mobile.jpg) |
 
-أسراد تجربة شخصية في تصميم واجهات عربية وتطويرها باستخدام HTML وCSS وJavaScript. صمّمت معرضاً لمفاهيم بصرية تجريبية، وربطت اختيار الخدمة والميزانية بموجز يمكن نسخه. لا يظهر رقم المتابعة إلا بعد تأكيد الحفظ.
+## Run and verify
 
-[More independent projects](https://rawadalokla7.github.io/Rawad-Portfolio/) · [LinkedIn](https://www.linkedin.com/in/rawad-alokla/)
+Use Node.js 22, npm and an installed Chrome or Chromium browser. Set CHROME_PATH when it is outside the standard locations.
 
-© 2026 Rawad Khaled Alokla. All rights reserved.
+```sh
+npm ci --ignore-scripts
+npm run build
+npm test
+npm start
+```
+
+Open [the local server](http://127.0.0.1:4173/). Regenerate media with `node tools/assets.mjs` after changing source artwork. Set SHOTS=1 when running tests to refresh review images.
+
+[The browser suite](tools/check.mjs) checks both languages at nine widths, accessibility rules with axe, service selection, project navigation and mocked form responses. No test creates a live enquiry. The published form is connected to a separate live intake endpoint. Use synthetic data with interception for development.
+
+![Project detail](docs/study-en.jpg)
