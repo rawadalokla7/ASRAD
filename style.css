@@ -1063,3 +1063,7 @@ dialog .controls {
 .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0;padding:0}
 .tags li{border:1px solid var(--stroke);border-radius:999px;padding:2px 12px;font-size:13px;color:var(--body)}
 @media(max-width:820px){.pillars,.cases{grid-template-columns:1fr}}
+
+.case-link{display:block;transition:border-color .22s,transform .22s}
+.case-link:hover{border-color:var(--gold);transform:translateY(-3px)}
+.case-go{display:inline-block;margin-top:16px;color:var(--gold)}
