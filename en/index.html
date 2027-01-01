@@ -1015,12 +1015,16 @@
           </div>
           <input tabindex="-1" hidden id="form-website" autocomplete="off" aria-hidden="true" />
           <fieldset>
-            <legend>Your estimated budget in Saudi riyals · optional</legend>
+            <legend>Your estimated budget · optional</legend>
+            <div class="currencies" dir="ltr">
+              <button type="button" data-currency="USD" aria-pressed="true">USD $</button>
+              <button type="button" data-currency="SAR" aria-pressed="false">SAR</button>
+            </div>
             <div class="budgets" dir="ltr">
+              <button type="button" data-budget="1,500" aria-pressed="false">1,500</button>
+              <button type="button" data-budget="3,000" aria-pressed="false">3,000</button>
               <button type="button" data-budget="5,000" aria-pressed="false">5,000</button>
-              <button type="button" data-budget="10,000" aria-pressed="false">10,000</button>
-              <button type="button" data-budget="20,000" aria-pressed="false">20,000</button>
-              <button type="button" data-budget="40,000+" aria-pressed="false">40,000+</button>
+              <button type="button" data-budget="10,000+" aria-pressed="false">10,000+</button>
             </div>
             <small>You can clear the budget by tapping again. These figures are not fixed prices.</small>
           </fieldset>
