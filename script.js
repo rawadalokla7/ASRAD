@@ -414,7 +414,7 @@ form.onsubmit = async (e) => {
   const controller = new AbortController(),
     timer = setTimeout(() => controller.abort(), 14000)
   try {
-    const res = await fetch('https://rawad-project-brief.radiantislet129.chatgpt.site/inquiries', {
+    const res = await fetch('https://asrad-leads.rawadalo777.workers.dev/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'omit',
@@ -466,3 +466,19 @@ form.onsubmit = async (e) => {
   }
 }
 submit.disabled = false
+
+// Visit analytics: counts page views only, no personal data, no tokens in code.
+try {
+  fetch('https://asrad-leads.rawadalo777.workers.dev/track', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'omit',
+    keepalive: true,
+    body: JSON.stringify({
+      path: location.pathname,
+      lang: document.documentElement.lang === 'en' ? 'en' : 'ar',
+      referrer: document.referrer ? new URL(document.referrer).hostname : '',
+      device: matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop',
+    }),
+  }).catch(() => {})
+} catch {}
