@@ -284,6 +284,7 @@ function clear() {
 }
 function useService(id, ref = '') {
   service.value = id
+  budget = ''
   renderBudgets()
   example = ref
   clear()
