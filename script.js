@@ -284,6 +284,7 @@ function clear() {
 }
 function useService(id, ref = '') {
   service.value = id
+  renderBudgets()
   example = ref
   clear()
   reference.hidden = !ref
@@ -306,8 +307,31 @@ function choose(next) {
     btn.setAttribute('aria-pressed', String(btn.dataset.budget === next))
   clear()
 }
-for (const btn of $$('[data-budget]'))
-  btn.onclick = () => choose(budget === btn.dataset.budget ? '' : btn.dataset.budget)
+const budgetTiers = {
+  motion: ['500', '1,000', '2,000', '4,000+'],
+  systems: ['5,000', '10,000', '20,000', '40,000+'],
+  default: ['1,500', '3,000', '5,000', '10,000+'],
+}
+function renderBudgets() {
+  const tiers = budgetTiers[service.value] || budgetTiers.default
+  if (!tiers.includes(budget)) budget = ''
+  $('.budgets').replaceChildren(
+    ...tiers.map((v) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.dataset.budget = v
+      b.textContent = v
+      b.setAttribute('aria-pressed', String(v === budget))
+      b.onclick = () => choose(budget === v ? '' : v)
+      return b
+    }),
+  )
+}
+service.addEventListener('change', () => {
+  renderBudgets()
+  clear()
+})
+renderBudgets()
 
 function when(v) {
   timing = v
