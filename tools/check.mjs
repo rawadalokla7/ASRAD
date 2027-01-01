@@ -26,11 +26,25 @@ let gate
 let status = 201,
   receipt = '6bee731c-8e88-4416-b7fc-b820aa42b248',
   payload,
-  calls = 0
+  calls = 0,
+  tracks = 0
+// The live site posts leads to the intake Worker root and anonymous visit
+// counts to its /track path. Mock exactly those two endpoints; anything
+// else external is a failure. No test reaches the real Worker.
+const worker = 'https://asrad-leads.rawadalo777.workers.dev'
 await p.route('**/*', async (r) => {
-  if (r.request().url().startsWith(url)) return r.continue()
-  if (!r.request().url().endsWith('/inquiries')) {
-    issues.push('External dependency ' + r.request().url())
+  const target = r.request().url()
+  if (target.startsWith(url)) return r.continue()
+  if (target === worker + '/track') {
+    tracks++
+    return r.fulfill({
+      status: 201,
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { ok: true },
+    })
+  }
+  if (target !== worker + '/') {
+    issues.push('External dependency ' + target)
     return r.abort()
   }
   payload = r.request().postDataJSON()
@@ -80,6 +94,17 @@ try {
         performance.getEntriesByType('resource').reduce((s, r) => s + r.transferSize, 0),
       ),
     )
+    // Section CTAs must preselect their own service in the request form
+    // (and clear any budget chosen for a different service).
+    await click('[data-budget]')
+    await click('a.request[data-service="motion"]')
+    assert.equal(await p.inputValue('#form-service'), 'motion')
+    assert.equal(await p.locator('[data-budget][aria-pressed=true]').count(), 0)
+    await click('a.request[data-service="systems"]')
+    assert.equal(await p.inputValue('#form-service'), 'systems')
+    assert.equal(await p.getAttribute('#form-phone', 'maxlength'), '32')
+    assert.ok(tracks >= 1, 'visit tracking was not mocked/called')
+    tracks = 0
     for (const width of [320, 375, 390, 540, 740, 768, 820, 1024, 1440]) {
       await size(width, 844)
       await fit([lang, width])
@@ -91,7 +116,7 @@ try {
     await click('.stage .previous')
     for (const [i, n] of [8, 3, 2, 3, 8].entries()) {
       await click('[data-filter="' + (i % 4) + '"]')
-      assert.equal(await p.locator('article:visible').count(), n)
+      assert.equal(await p.locator('article[data-key]:visible').count(), n)
     }
     await click('.project')
     await p.waitForSelector('dialog[open]')
@@ -144,7 +169,7 @@ try {
     await click('#submit')
     await p.getByText(/6BEE731C/).waitFor()
     assert.equal(payload.source, 'asrad')
-    assert.ok(payload.subject.includes(en ? 'Within 2 weeks' : 'خلال أسبوعين'))
+    assert.ok(payload.subject.includes(en ? 'Within two weeks' : 'خلال أسبوعين'))
     assert.ok(payload.subject.includes(en ? 'Zaryab' : 'زرياب'))
     assert.equal(await p.inputValue('#form-name'), '')
     assert.equal(calls, 3)
@@ -176,7 +201,7 @@ try {
   await click('.stage .next')
   assert.equal(await p.getAttribute('#autoplay', 'aria-pressed'), 'false')
   assert.deepEqual(issues, [])
-  console.log('PASS RTL/LTR | gallery | services | filters | mobile | mocked receipt and failure paths')
+  console.log('PASS RTL/LTR | gallery | services | section CTAs | filters | mobile | mocked lead/track and failure paths')
 } finally {
   await b.close()
   server.close()
