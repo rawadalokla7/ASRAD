@@ -285,15 +285,6 @@ function clear() {
 function useService(id, ref = '') {
   service.value = id
   renderBudgets()
-for (const btn of $$('[data-currency]'))
-  btn.onclick = () => {
-    currency = btn.dataset.currency
-    for (const b of $$('[data-currency]'))
-      b.setAttribute('aria-pressed', String(b.dataset.currency === currency))
-    budget = ''
-    renderBudgets()
-    clear()
-  }
   example = ref
   clear()
   reference.hidden = !ref
@@ -349,6 +340,15 @@ service.addEventListener('change', () => {
   clear()
 })
 renderBudgets()
+for (const btn of $$('[data-currency]'))
+  btn.onclick = () => {
+    currency = btn.dataset.currency
+    for (const b of $$('[data-currency]'))
+      b.setAttribute('aria-pressed', String(b.dataset.currency === currency))
+    budget = ''
+    renderBudgets()
+    clear()
+  }
 
 function when(v) {
   timing = v
