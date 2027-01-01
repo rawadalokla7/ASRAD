@@ -285,6 +285,15 @@ function clear() {
 function useService(id, ref = '') {
   service.value = id
   renderBudgets()
+for (const btn of $$('[data-currency]'))
+  btn.onclick = () => {
+    currency = btn.dataset.currency
+    for (const b of $$('[data-currency]'))
+      b.setAttribute('aria-pressed', String(b.dataset.currency === currency))
+    budget = ''
+    renderBudgets()
+    clear()
+  }
   example = ref
   clear()
   reference.hidden = !ref
@@ -307,13 +316,21 @@ function choose(next) {
     btn.setAttribute('aria-pressed', String(btn.dataset.budget === next))
   clear()
 }
+let currency = 'USD'
 const budgetTiers = {
-  motion: ['500', '1,000', '2,000', '4,000+'],
-  systems: ['5,000', '10,000', '20,000', '40,000+'],
-  default: ['1,500', '3,000', '5,000', '10,000+'],
+  USD: {
+    motion: ['150', '300', '500', '1,000+'],
+    systems: ['1,500', '3,000', '5,000', '10,000+'],
+    default: ['500', '1,000', '1,500', '3,000+'],
+  },
+  SAR: {
+    motion: ['500', '1,000', '2,000', '4,000+'],
+    systems: ['5,000', '10,000', '20,000', '40,000+'],
+    default: ['1,500', '3,000', '5,000', '10,000+'],
+  },
 }
 function renderBudgets() {
-  const tiers = budgetTiers[service.value] || budgetTiers.default
+  const tiers = budgetTiers[currency][service.value] || budgetTiers[currency].default
   if (!tiers.includes(budget)) budget = ''
   $('.budgets').replaceChildren(
     ...tiers.map((v) => {
@@ -343,7 +360,7 @@ for (const btn of $$('[data-time]'))
 function payload() {
   const subject = [
     service.selectedOptions[0].textContent.trim(),
-    budget ? budget + ' SAR' : t('ميزانية مفتوحة', 'Budget open'),
+    budget ? budget + ' ' + currency : t('ميزانية مفتوحة', 'Budget open'),
     timing,
     example,
   ]

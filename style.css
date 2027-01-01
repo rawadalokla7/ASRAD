@@ -1067,3 +1067,7 @@ dialog .controls {
 .case-link{display:block;transition:border-color .22s,transform .22s}
 .case-link:hover{border-color:var(--gold);transform:translateY(-3px)}
 .case-go{display:inline-block;margin-top:16px;color:var(--gold)}
+
+.currencies{display:flex;gap:8px;margin:10px 0}
+.currencies button{border:1px solid var(--stroke);border-radius:999px;padding:4px 16px;color:var(--body)}
+.currencies button[aria-pressed='true']{border-color:var(--gold);color:var(--gold)}
